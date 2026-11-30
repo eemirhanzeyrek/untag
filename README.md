@@ -8,6 +8,8 @@
 
 `untag` is a fast, zero-dependency metadata stripper with an interactive **Terminal UI (TUI)** and scriptable **CLI** written in pure Go for **macOS, Linux, and Windows**. It inspects hidden privacy leaks—such as GPS coordinates, phone models, author names, serial numbers, PDF metadata, and OS-level download URLs (`xattr` / `Zone.Identifier`)—strips them losslessly, and verifies every output file before you share it.
 
+![untag demo](demo.gif)
+
 ---
 
 ## What It Does
@@ -176,6 +178,7 @@ untag/
 ├── CONTRIBUTING.md                 # Contribution & PR guidelines
 ├── LICENSE                         # MIT License
 ├── README.md                       # Documentation
+├── demo.gif                        # Interactive TUI demo recording
 ├── go.mod                          # Go module definition
 └── .gitignore                      # Binary, secret, OS & IDE exclusions
 ```
