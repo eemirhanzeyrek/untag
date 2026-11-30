@@ -1,6 +1,7 @@
 package formats
 
 import (
+	"archive/zip"
 	"bytes"
 	"encoding/binary"
 	"hash/crc32"
@@ -8,6 +9,7 @@ import (
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -215,6 +217,155 @@ HostUrl=https://cdn.example.com/private/document.pdf
 	}
 	if highCount != 2 {
 		t.Fatalf("expected 2 high-risk tags (HostUrl + ReferrerUrl), got %d", highCount)
+	}
+}
+
+func TestWebPInspectCleanAndVerify(t *testing.T) {
+	tmp := t.TempDir()
+	src := filepath.Join(tmp, "sample.webp")
+
+	// Construct a valid extended WebP container: VP8X (ICCP+EXIF+XMP flags) + ICCP + VP8  + EXIF + XMP .
+	var body bytes.Buffer
+	body.WriteString("WEBP")
+
+	// VP8X chunk: flags = 0x20 (ICCP) | 0x08 (EXIF) | 0x04 (XMP) = 0x2C
+	vp8x := []byte{0x2C, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+	writeRIFFChunk(&body, "VP8X", vp8x)
+	writeRIFFChunk(&body, "ICCP", []byte("FAKE_ICC_PROFILE_DATA"))
+	writeRIFFChunk(&body, "VP8 ", []byte{0x30, 0x01, 0x00, 0x9D, 0x01, 0x2A, 0x01, 0x00, 0x01, 0x00})
+	// Reuse our test EXIF segment payload (skipping 4-byte JPEG APP1 marker+len).
+	exifPayload := buildTestEXIFSegment()[4:]
+	writeRIFFChunk(&body, "EXIF", exifPayload)
+	writeRIFFChunk(&body, "XMP ", []byte("<x:xmpmeta>secret</x:xmpmeta>"))
+
+	var webp bytes.Buffer
+	webp.WriteString("RIFF")
+	_ = binary.Write(&webp, binary.LittleEndian, uint32(body.Len()))
+	webp.Write(body.Bytes())
+
+	if err := os.WriteFile(src, webp.Bytes(), 0644); err != nil {
+		t.Fatalf("write test webp: %v", err)
+	}
+
+	eng := DefaultEngine()
+	before, err := eng.Inspect(src, metadata.ProfileSafe)
+	if err != nil {
+		t.Fatalf("inspect webp: %v", err)
+	}
+	if before.Format != "WebP" {
+		t.Fatalf("expected WebP format, got %s", before.Format)
+	}
+	if before.HighRiskCount() < 2 {
+		t.Fatalf("expected >= 2 high risk tags (Artist + GPS), got %d (%+v)", before.HighRiskCount(), before.Tags)
+	}
+	if before.PreservedCount() != 1 {
+		t.Fatalf("expected 1 preserved tag (ICC), got %d", before.PreservedCount())
+	}
+
+	// Clean in safe mode: strips EXIF & XMP, keeps ICCP, clears EXIF/XMP flags in VP8X.
+	res, err := eng.Clean(src, metadata.DefaultCleanOptions())
+	if err != nil {
+		t.Fatalf("clean webp: %v", err)
+	}
+	if !res.VerifiedClean {
+		t.Fatalf("expected WebP VerifiedClean=true, remaining: %+v", res.After.Tags)
+	}
+	if res.After.PreservedCount() != 1 {
+		t.Fatalf("expected ICCP preserved in safe mode, got %+v", res.After.Tags)
+	}
+
+	// Verify VP8X flags cleared EXIF (0x08) and XMP (0x04) while keeping ICCP (0x20).
+	cleanedRaw, err := os.ReadFile(res.OutputPath)
+	if err != nil {
+		t.Fatalf("read cleaned webp: %v", err)
+	}
+	chunks, err := parseWebPChunks(cleanedRaw)
+	if err != nil {
+		t.Fatalf("parse cleaned webp: %v", err)
+	}
+	if len(chunks) == 0 || chunks[0].fourCC != "VP8X" {
+		t.Fatalf("expected VP8X first chunk")
+	}
+	if chunks[0].data[0]&0x0C != 0 {
+		t.Fatalf("expected EXIF/XMP flags cleared in VP8X, got 0x%02X", chunks[0].data[0])
+	}
+	if chunks[0].data[0]&0x20 == 0 {
+		t.Fatalf("expected ICCP flag preserved in safe mode, got 0x%02X", chunks[0].data[0])
+	}
+}
+
+func TestOfficeDocxInspectCleanAndVerify(t *testing.T) {
+	tmp := t.TempDir()
+	src := filepath.Join(tmp, "proposal.docx")
+
+	// Create a minimal valid DOCX zip archive with core.xml, app.xml, custom.xml, and document.xml.
+	f, err := os.Create(src)
+	if err != nil {
+		t.Fatalf("create docx: %v", err)
+	}
+	zw := zip.NewWriter(f)
+	addZip := func(name, content string) {
+		w, err := zw.Create(name)
+		if err != nil {
+			t.Fatalf("zip create %s: %v", name, err)
+		}
+		_, _ = w.Write([]byte(content))
+	}
+	docBody := `<w:document><w:body><w:p><w:r><w:t>Hello World</w:t></w:r></w:p></w:body></w:document>`
+	addZip("word/document.xml", docBody)
+	addZip("docProps/core.xml", `<?xml version="1.0" encoding="UTF-8"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>Jane Doe</dc:creator><cp:lastModifiedBy>John Smith</cp:lastModifiedBy><dc:title>Secret Deal</dc:title></cp:coreProperties>`)
+	addZip("docProps/app.xml", `<?xml version="1.0" encoding="UTF-8"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Microsoft Word</Application><Company>Acme Corp</Company></Properties>`)
+	addZip("docProps/custom.xml", `<?xml version="1.0" encoding="UTF-8"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties"><property name="ClientID"><vt:lpwstr>CL-9941</vt:lpwstr></property></Properties>`)
+	if err := zw.Close(); err != nil {
+		t.Fatalf("close zip: %v", err)
+	}
+	_ = f.Close()
+
+	eng := DefaultEngine()
+	before, err := eng.Inspect(src, metadata.ProfileSafe)
+	if err != nil {
+		t.Fatalf("inspect docx: %v", err)
+	}
+	if before.HighRiskCount() < 3 {
+		t.Fatalf("expected >= 3 high risk tags (Author, LastModifiedBy, Company), got %d (%+v)", before.HighRiskCount(), before.Tags)
+	}
+
+	res, err := eng.Clean(src, metadata.DefaultCleanOptions())
+	if err != nil {
+		t.Fatalf("clean docx: %v", err)
+	}
+	if !res.VerifiedClean {
+		t.Fatalf("expected DOCX VerifiedClean=true, remaining: %+v", res.After.Tags)
+	}
+
+	// Verify document body is completely intact.
+	zr, err := zip.OpenReader(res.OutputPath)
+	if err != nil {
+		t.Fatalf("open cleaned docx: %v", err)
+	}
+	defer zr.Close()
+	foundBody := false
+	for _, entry := range zr.File {
+		if entry.Name == "word/document.xml" {
+			rc, _ := entry.Open()
+			b, _ := io.ReadAll(rc)
+			_ = rc.Close()
+			if string(b) == docBody {
+				foundBody = true
+			}
+		}
+	}
+	if !foundBody {
+		t.Fatalf("cleaned docx did not preserve word/document.xml")
+	}
+}
+
+func writeRIFFChunk(buf *bytes.Buffer, fourCC string, data []byte) {
+	buf.WriteString(fourCC)
+	_ = binary.Write(buf, binary.LittleEndian, uint32(len(data)))
+	buf.Write(data)
+	if len(data)%2 == 1 {
+		buf.WriteByte(0)
 	}
 }
 

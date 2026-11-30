@@ -8,6 +8,8 @@ func DefaultEngine() *metadata.Engine {
 		NewXattrHandler(),
 		NewJPEGHandler(),
 		NewPNGHandler(),
+		NewWebPHandler(),
 		NewPDFHandler(),
+		NewOfficeHandler(),
 	)
 }

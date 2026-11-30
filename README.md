@@ -25,7 +25,9 @@
 2. **Pure-Go Lossless Format Engine (Zero External Dependencies)**
    - **JPEG (`.jpg`, `.jpeg`):** Strips EXIF, GPS, XMP, IPTC, and COM segments without re-encoding image pixels. Under `--profile safe`, preserves ICC color profiles and re-emits a minimal Orientation-only tag so rotated phone photos stay upright.
    - **PNG (`.png`):** Removes `eXIf`, `tEXt`, `zTXt`, `iTXt`, and `tIME` chunks losslessly while keeping color profiles intact under `--profile safe`.
+   - **WebP (`.webp`):** Strips RIFF `EXIF` and `XMP ` chunks losslessly, updates `VP8X` header flags, and preserves `ICCP` color profiles under `--profile safe`.
    - **PDF (`.pdf`):** Strips Info Dictionary fields (Author, Creator, Producer, Dates, Title, Subject, Keywords), custom properties, and Catalog XMP metadata streams—without stamping tool-generated Producer tags.
+   - **Office Documents (`.docx`, `.xlsx`, `.pptx`):** Strips `docProps/core.xml`, `docProps/app.xml`, and `docProps/custom.xml` (Author, Last Modified By, Company, Manager, Application, Revision, Custom properties) while keeping valid OOXML structure and document content untouched.
    - **OS-Level Metadata (Cross-Platform):**
      - **macOS `xattr`:** Detects and removes `com.apple.metadata:kMDItemWhereFroms` and `com.apple.quarantine`.
      - **Linux `xattr`:** Detects and removes `user.xdg.origin.url`, `user.xdg.referrer.url`, and `user.*` extended attributes (leaving `security.*` / SELinux untouched).
@@ -103,11 +105,15 @@ untag --tui ~/Desktop
 # Inspect sensitive metadata without modifying any files
 untag --dry-run photo.jpg
 
+# CI / pre-commit privacy gate (exits with code 2 if removable metadata is found)
+untag --check ./assets
+untag --check --json ./assets
+
 # Create a cleaned copy (photo_clean.jpg) using the default safe profile
 untag photo.jpg
 
 # Clean multiple files or an entire folder in-place (atomic replace)
-untag --in-place *.jpg *.png *.pdf
+untag --in-place *.jpg *.png *.webp *.pdf *.docx
 untag -i ./exports/
 
 # Strip everything including ICC color profile and Orientation
@@ -157,7 +163,9 @@ untag/
 │   │   ├── exif.go                 # Pure-Go TIFF/EXIF/GPS parser & minimal Orientation writer
 │   │   ├── jpeg.go                 # Lossless JPEG segment inspector & cleaner
 │   │   ├── png.go                  # Lossless PNG chunk inspector & cleaner
+│   │   ├── webp.go                 # Lossless WebP RIFF chunk inspector & cleaner
 │   │   ├── pdf.go                  # PDF Info Dictionary & XMP stream cleaner (pdfcpu)
+│   │   ├── office.go               # OOXML (.docx, .xlsx, .pptx) metadata inspector & cleaner
 │   │   ├── xattr_common.go         # Shared xattr & Windows Zone.Identifier parsers
 │   │   ├── xattr_darwin.go         # macOS extended attributes inspector & cleaner
 │   │   ├── xattr_linux.go          # Linux user.* extended attributes inspector & cleaner

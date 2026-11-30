@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -10,12 +11,14 @@ import (
 	"github.com/eemirhanzeyrek/untag/internal/tui"
 )
 
-var version = "0.2.1"
+var version = "0.3.0"
 
 func main() {
 	var (
 		inPlace    bool
 		dryRun     bool
+		checkMode  bool
+		jsonOut    bool
 		profileRaw string
 		outputPath string
 		noXattr    bool
@@ -27,6 +30,8 @@ func main() {
 	flag.BoolVar(&inPlace, "i", false, "Shorthand for --in-place")
 	flag.BoolVar(&dryRun, "dry-run", false, "Inspect metadata without modifying any files")
 	flag.BoolVar(&dryRun, "n", false, "Shorthand for --dry-run")
+	flag.BoolVar(&checkMode, "check", false, "Inspect files and exit with code 2 if removable metadata is found (CI / pre-commit)")
+	flag.BoolVar(&jsonOut, "json", false, "Output structured JSON (works with inspect, --check, and clean)")
 	flag.StringVar(&profileRaw, "profile", "safe", "Cleaning profile: 'safe' (keeps ICC & Orientation) or 'strict'")
 	flag.StringVar(&profileRaw, "p", "safe", "Shorthand for --profile")
 	flag.StringVar(&outputPath, "output", "", "Custom output file path (single file only)")
@@ -45,18 +50,20 @@ Usage:
   untag --tui <files/dirs>      Launch interactive TUI for specific files/dirs
 
 Supported formats:
-  JPEG (.jpg, .jpeg), PNG (.png), PDF (.pdf) + OS metadata (macOS/Linux xattr, Windows Zone.Identifier)
+  JPEG (.jpg, .jpeg), PNG (.png), WebP (.webp), PDF (.pdf),
+  Office (.docx, .xlsx, .pptx) + OS metadata (macOS/Linux xattr, Windows Zone.Identifier)
 
 Flags:
 `, version)
 		flag.PrintDefaults()
 		fmt.Fprintf(os.Stderr, `
 Examples:
-  untag                         # Open interactive TUI
-  untag --dry-run photo.jpg     # Inspect sensitive metadata without modifying
-  untag photo.jpg               # Create photo_clean.jpg (safe copy)
-  untag -i *.jpg                # Strip metadata in-place
-  untag --profile strict doc.pdf
+  untag                                # Open interactive TUI
+  untag --dry-run photo.jpg            # Inspect sensitive metadata without modifying
+  untag --check --json ./assets        # CI / pre-commit gate (exits 2 if metadata found)
+  untag photo.jpg                      # Create photo_clean.jpg (safe copy)
+  untag -i *.jpg *.webp *.docx         # Strip metadata in-place
+  untag --profile strict document.pdf
 `)
 	}
 
@@ -89,12 +96,17 @@ Examples:
 		Paths:      args,
 		InPlace:    inPlace,
 		DryRun:     dryRun,
+		Check:      checkMode,
+		JSON:       jsonOut,
 		Profile:    profile,
 		OutputPath: outputPath,
 		StripXattr: !noXattr,
 	}
 
 	if err := cli.Run(os.Stdout, eng, cfg); err != nil {
+		if errors.Is(err, cli.ErrMetadataFound) {
+			os.Exit(2)
+		}
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
 		os.Exit(1)
 	}

@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-11-30
+
+### Added
+- **WebP (`.webp`) support:** Pure-Go lossless RIFF chunk inspector & stripper removing `EXIF` and `XMP ` chunks, updating `VP8X` extended header flags, and preserving `ICCP` color profiles under `--profile safe`.
+- **Office (`.docx`, `.xlsx`, `.pptx`) support:** Pure-Go OOXML inspector & stripper clearing `docProps/core.xml`, `docProps/app.xml`, and `docProps/custom.xml` (Author, Last Modified By, Company, Manager, Application, Revision, custom properties) while preserving document integrity.
+- **CLI Automation (`--json` & `--check`):**
+  - `--json` outputs structured JSON for inspect, check, and clean operations.
+  - `--check` runs as a non-destructive privacy gate (exits with code `2` if removable metadata is found) for CI pipelines and Git pre-commit hooks.
+
 ## [0.2.1] - 2026-11-30
 
 ### Added

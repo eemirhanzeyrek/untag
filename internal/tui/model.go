@@ -186,7 +186,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.cursor = max(0, len(m.items)-1)
 		}
 		if len(m.items) == 0 {
-			m.statusMsg = "No JPEG/PNG/PDF files found. Drag & drop files here or press q to quit."
+			m.statusMsg = "No supported files found. Drag & drop files here or press q to quit."
 		} else {
 			m.statusMsg = fmt.Sprintf("Loaded %d file(s). Press Space to select, c to clean.", len(m.items))
 		}
@@ -354,7 +354,7 @@ func (m Model) renderFileList(width, height int) string {
 	b.WriteString("\n")
 
 	if len(m.items) == 0 {
-		b.WriteString(mutedStyle.Render("No supported files found.\nSupported: JPEG, PNG, PDF"))
+		b.WriteString(mutedStyle.Render("No supported files found.\nSupported: JPEG, PNG, WebP, PDF, DOCX, XLSX, PPTX"))
 		return b.String()
 	}
 
