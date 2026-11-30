@@ -11,7 +11,7 @@ import (
 	"github.com/eemirhanzeyrek/untag/internal/tui"
 )
 
-var version = "0.3.0"
+var version = "0.4.0"
 
 func main() {
 	var (
@@ -50,8 +50,8 @@ Usage:
   untag --tui <files/dirs>      Launch interactive TUI for specific files/dirs
 
 Supported formats:
-  JPEG (.jpg, .jpeg), PNG (.png), WebP (.webp), PDF (.pdf),
-  Office (.docx, .xlsx, .pptx) + OS metadata (macOS/Linux xattr, Windows Zone.Identifier)
+  Pure Go (zero dependencies): JPEG, PNG, WebP, PDF, DOCX, XLSX, PPTX + OS xattr / Zone.Identifier
+  Optional (when exiftool is on PATH): HEIC, HEIF, AVIF, MP4, MOV, M4V, TIFF, RAW, MP3, M4A, FLAC
 
 Flags:
 `, version)

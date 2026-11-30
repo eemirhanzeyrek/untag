@@ -28,6 +28,7 @@
    - **WebP (`.webp`):** Strips RIFF `EXIF` and `XMP ` chunks losslessly, updates `VP8X` header flags, and preserves `ICCP` color profiles under `--profile safe`.
    - **PDF (`.pdf`):** Strips Info Dictionary fields (Author, Creator, Producer, Dates, Title, Subject, Keywords), custom properties, and Catalog XMP metadata streams—without stamping tool-generated Producer tags.
    - **Office Documents (`.docx`, `.xlsx`, `.pptx`):** Strips `docProps/core.xml`, `docProps/app.xml`, and `docProps/custom.xml` (Author, Last Modified By, Company, Manager, Application, Revision, Custom properties) while keeping valid OOXML structure and document content untouched.
+   - **Extended Media via Optional `exiftool` Fallback:** When `exiftool` is installed on your `PATH`, `untag` automatically unlocks **HEIC/HEIF/AVIF**, **MP4/MOV/M4V**, **TIFF/RAW (DNG, CR2, NEF, ARW)**, and **Audio (MP3, M4A, FLAC)** — while keeping core formats 100% pure Go.
    - **OS-Level Metadata (Cross-Platform):**
      - **macOS `xattr`:** Detects and removes `com.apple.metadata:kMDItemWhereFroms` and `com.apple.quarantine`.
      - **Linux `xattr`:** Detects and removes `user.xdg.origin.url`, `user.xdg.referrer.url`, and `user.*` extended attributes (leaving `security.*` / SELinux untouched).
@@ -74,6 +75,19 @@ Requires **Go 1.22+**:
 git clone https://github.com/eemirhanzeyrek/untag.git
 cd untag
 go build -o untag ./cmd/untag
+```
+
+### macOS Finder Quick Action (Right-Click Menu)
+
+Strip metadata from any file or folder directly in Finder (**Right-Click → Quick Actions → Strip Metadata with untag**):
+
+```bash
+chmod +x scripts/install-macos-quick-action.sh
+./scripts/install-macos-quick-action.sh
+
+# Or configure in-place mode / uninstall:
+./scripts/install-macos-quick-action.sh --in-place
+./scripts/install-macos-quick-action.sh --uninstall
 ```
 
 ---
@@ -172,6 +186,7 @@ untag/
 │   │   ├── webp.go                 # Lossless WebP RIFF chunk inspector & cleaner
 │   │   ├── pdf.go                  # PDF Info Dictionary & XMP stream cleaner (pdfcpu)
 │   │   ├── office.go               # OOXML (.docx, .xlsx, .pptx) metadata inspector & cleaner
+│   │   ├── exiftool.go             # Optional exiftool backend (HEIC, MOV, MP4, RAW, Audio)
 │   │   ├── xattr_common.go         # Shared xattr & Windows Zone.Identifier parsers
 │   │   ├── xattr_darwin.go         # macOS extended attributes inspector & cleaner
 │   │   ├── xattr_linux.go          # Linux user.* extended attributes inspector & cleaner
@@ -189,6 +204,8 @@ untag/
 │   └── workflows/
 │       ├── ci.yml                  # Automated Go vet & race-enabled test CI (Linux, macOS, Windows)
 │       └── release.yml             # Multi-platform release, changelog notes & Homebrew tap sync
+├── scripts/
+│   └── install-macos-quick-action.sh # macOS Finder Quick Action installer & uninstaller
 ├── CHANGELOG.md                    # Release history (Keep a Changelog)
 ├── CONTRIBUTING.md                 # Contribution & PR guidelines
 ├── LICENSE                         # MIT License

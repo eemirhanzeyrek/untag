@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-11-30
+
+### Added
+- **Optional `exiftool` Backend (`internal/formats/exiftool.go`):** Automatically enables risk-classified inspection and cleaning for **HEIC/HEIF/AVIF**, **MP4/MOV/M4V**, **TIFF/RAW** (`DNG`, `CR2`, `NEF`, `ARW`), and **Audio** (`MP3`, `M4A`, `FLAC`) whenever `exiftool` is available on `PATH`, while keeping all core formats 100% pure Go with zero dependencies.
+- **macOS Finder Quick Action Installer (`scripts/install-macos-quick-action.sh`):** One-command installer for right-click metadata stripping in Finder (**Quick Actions → Strip Metadata with untag**), supporting `--in-place` and `--uninstall`.
+- **Automated Release Pipeline:** Release workflow now auto-extracts release notes from `CHANGELOG.md` and automatically bumps `eemirhanzeyrek/homebrew-tap` on every new `v*` tag.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

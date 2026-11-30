@@ -369,6 +369,47 @@ func writeRIFFChunk(buf *bytes.Buffer, fourCC string, data []byte) {
 	}
 }
 
+func TestParseExifToolJSON(t *testing.T) {
+	sampleJSON := `[{
+		"SourceFile": "iphone.heic",
+		"System:FileName": "iphone.heic",
+		"GPS:GPSLatitude": "41 deg 0' 30.00\" N",
+		"GPS:GPSLongitude": "28 deg 58' 42.00\" E",
+		"IFD0:Make": "Apple",
+		"IFD0:Model": "iPhone 15 Pro",
+		"IFD0:Orientation": "Rotate 90 CW",
+		"ICC_Profile:ProfileDescription": "Display P3",
+		"QuickTime:GPSCoordinates": "41.0083 N, 28.9783 E",
+		"QuickTime:ImageWidth": 4032
+	}]`
+
+	tags, err := parseExifToolJSON([]byte(sampleJSON), metadata.ProfileSafe, ".heic")
+	if err != nil {
+		t.Fatalf("parseExifToolJSON: %v", err)
+	}
+
+	var high, med, kept int
+	for _, tg := range tags {
+		switch tg.Risk {
+		case metadata.RiskHigh:
+			high++
+		case metadata.RiskMedium:
+			med++
+		case metadata.RiskPreserved:
+			kept++
+		}
+	}
+	if high != 3 {
+		t.Fatalf("expected 3 high-risk GPS tags, got %d (%+v)", high, tags)
+	}
+	if med != 2 {
+		t.Fatalf("expected 2 medium-risk camera tags, got %d (%+v)", med, tags)
+	}
+	if kept != 2 {
+		t.Fatalf("expected 2 preserved tags (Orientation + ICC), got %d (%+v)", kept, tags)
+	}
+}
+
 // --- Test helpers ---
 
 func buildTestEXIFSegment() []byte {
