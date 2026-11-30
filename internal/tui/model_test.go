@@ -3,6 +3,7 @@ package tui
 import (
 	"reflect"
 	"testing"
+	"unicode/utf8"
 )
 
 func TestParseDroppedPathsUnix(t *testing.T) {
@@ -27,5 +28,15 @@ func TestParseDroppedPathsWindows(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("parseDroppedPathsForOS(windows) = %#v, want %#v", got, want)
+	}
+}
+
+func TestTruncateRunesUTF8(t *testing.T) {
+	got := truncateRunes("café_résumé_日本語_photo.jpg", 10)
+	if !utf8.ValidString(got) {
+		t.Fatalf("truncateRunes produced invalid UTF-8: %q", got)
+	}
+	if len([]rune(got)) != 10 {
+		t.Fatalf("expected 10 runes, got %d (%q)", len([]rune(got)), got)
 	}
 }

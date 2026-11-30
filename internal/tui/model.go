@@ -45,15 +45,15 @@ type Model struct {
 
 // Styles
 var (
-	colorAccent  = lipgloss.Color("212")
-	colorHigh    = lipgloss.Color("196")
-	colorMedium  = lipgloss.Color("214")
-	colorLow     = lipgloss.Color("75")
-	colorGreen   = lipgloss.Color("42")
-	colorMuted   = lipgloss.Color("241")
-	colorBorder  = lipgloss.Color("238")
-	colorSelect  = lipgloss.Color("236")
-	colorWhite   = lipgloss.Color("255")
+	colorAccent = lipgloss.Color("212")
+	colorHigh   = lipgloss.Color("196")
+	colorMedium = lipgloss.Color("214")
+	colorLow    = lipgloss.Color("75")
+	colorGreen  = lipgloss.Color("42")
+	colorMuted  = lipgloss.Color("241")
+	colorBorder = lipgloss.Color("238")
+	colorSelect = lipgloss.Color("236")
+	colorWhite  = lipgloss.Color("255")
 
 	titleStyle = lipgloss.NewStyle().
 			Bold(true).
@@ -391,9 +391,7 @@ func (m Model) renderFileList(width, height int) string {
 
 		name := filepath.Base(it.path)
 		maxName := max(8, width-12)
-		if len(name) > maxName {
-			name = name[:maxName-1] + "…"
-		}
+		name = truncateRunes(name, maxName)
 
 		row := fmt.Sprintf("%s %s %-*s %3s", check, dot, maxName, name, countStr)
 		if i == m.cursor {
@@ -474,14 +472,11 @@ func (m Model) renderInspector(width, height int) string {
 		}
 		badge := renderTUIRiskBadge(t.Risk)
 		valMax := max(12, width-38)
-		val := t.Value
-		if len(val) > valMax {
-			val = val[:valMax-1] + "…"
-		}
+		val := truncateRunes(t.Value, valMax)
 		fmt.Fprintf(&b, "%s %-7s %-20s %s\n",
 			badge,
 			mutedStyle.Render("["+t.Source+"]"),
-			truncateKey(t.Key, 20),
+			truncateRunes(t.Key, 20),
 			val,
 		)
 	}
@@ -504,11 +499,15 @@ func renderTUIRiskBadge(r metadata.RiskLevel) string {
 	}
 }
 
-func truncateKey(s string, maxLen int) string {
-	if len(s) <= maxLen {
+func truncateRunes(s string, maxLen int) string {
+	runes := []rune(s)
+	if len(runes) <= maxLen {
 		return s
 	}
-	return s[:maxLen-1] + "…"
+	if maxLen <= 1 {
+		return "…"
+	}
+	return string(runes[:maxLen-1]) + "…"
 }
 
 func humanSize(n int64) string {

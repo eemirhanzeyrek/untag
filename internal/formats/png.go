@@ -46,14 +46,14 @@ func parsePNGChunks(raw []byte) ([]pngChunk, error) {
 	var chunks []pngChunk
 	pos := 8
 	for pos+12 <= len(raw) {
-		length := int(binary.BigEndian.Uint32(raw[pos : pos+4]))
+		rawLen := binary.BigEndian.Uint32(raw[pos : pos+4])
 		chunkType := string(raw[pos+4 : pos+8])
 		dataStart := pos + 8
-		dataEnd := dataStart + length
-		crcEnd := dataEnd + 4
-		if length < 0 || crcEnd > len(raw) {
+		if uint64(rawLen)+4 > uint64(len(raw)-dataStart) {
 			return nil, fmt.Errorf("truncated PNG chunk %q", chunkType)
 		}
+		dataEnd := dataStart + int(rawLen)
+		crcEnd := dataEnd + 4
 		chunks = append(chunks, pngChunk{
 			chunkType: chunkType,
 			data:      raw[dataStart:dataEnd],

@@ -130,6 +130,9 @@ func (h *PDFHandler) Clean(srcPath, dstPath string, _ metadata.CleanOptions) err
 	if err != nil {
 		return fmt.Errorf("read pdf: %w", err)
 	}
+	if err := api.ValidateContext(context.Background(), ctx); err != nil {
+		return fmt.Errorf("validate pdf: %w", err)
+	}
 
 	xrt := ctx.XRefTable
 

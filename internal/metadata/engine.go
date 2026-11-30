@@ -136,6 +136,9 @@ func (e *Engine) Clean(path string, opts CleanOptions) (*CleanResult, error) {
 
 	// Write to a temporary file in the target directory for atomic replacement.
 	dstDir := filepath.Dir(dstPath)
+	if err := os.MkdirAll(dstDir, 0755); err != nil {
+		return nil, fmt.Errorf("create output directory: %w", err)
+	}
 	tmpFile, err := os.CreateTemp(dstDir, ".untag-*.tmp")
 	if err != nil {
 		return nil, fmt.Errorf("create temp file: %w", err)

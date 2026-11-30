@@ -226,7 +226,7 @@ func parseIFD(tiff []byte, bo binary.ByteOrder, offset int, fn func(tagID uint16
 		typ := bo.Uint16(tiff[pos+2 : pos+4])
 		count := bo.Uint32(tiff[pos+4 : pos+8])
 		unitSize := tiffTypeSize(typ)
-		if unitSize == 0 {
+		if unitSize == 0 || count == 0 || count > uint32(len(tiff)) {
 			continue
 		}
 		totalBytes := int(count) * unitSize
@@ -239,7 +239,7 @@ func parseIFD(tiff []byte, bo binary.ByteOrder, offset int, fn func(tagID uint16
 			valBytes = tiff[pos+8 : pos+8+totalBytes]
 		} else {
 			valOffset := int(bo.Uint32(tiff[pos+8 : pos+12]))
-			if valOffset < 0 || valOffset+totalBytes > len(tiff) {
+			if valOffset < 0 || valOffset > len(tiff) || totalBytes > len(tiff)-valOffset {
 				continue
 			}
 			valBytes = tiff[valOffset : valOffset+totalBytes]
@@ -320,10 +320,14 @@ func orientationName(v uint16) string {
 func truncate(s string, maxLen int) string {
 	s = strings.ReplaceAll(s, "\n", " ")
 	s = strings.ReplaceAll(s, "\r", "")
-	if len(s) <= maxLen {
+	runes := []rune(s)
+	if len(runes) <= maxLen {
 		return s
 	}
-	return s[:maxLen-1] + "…"
+	if maxLen <= 1 {
+		return "…"
+	}
+	return string(runes[:maxLen-1]) + "…"
 }
 
 // buildMinimalOrientationAPP1 constructs a tiny JPEG APP1 EXIF segment containing ONLY Orientation.

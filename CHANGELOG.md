@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-11-30
+
+### Added
+- Added `CONTRIBUTING.md` with development setup, CI checks, Conventional Commits, and contribution areas.
+- Automatic parent directory creation when specifying a custom `--output` path.
+
+### Fixed
+- Fixed PDF XMP Metadata stream removal by ensuring `ValidateContext` runs before clearing `RootDict["Metadata"]` during cleaning.
+- Fixed multi-byte UTF-8 truncation in EXIF/TUI rendering by switching from byte slicing to rune-safe truncation.
+- Hardened EXIF IFD and PNG chunk parsers against integer overflow on malformed input files.
+- Updated Windows CI build step to emit a native `.exe` binary cleanly.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added

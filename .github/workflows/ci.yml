@@ -33,4 +33,4 @@ jobs:
         run: go test -v -race ./...
 
       - name: Build binary
-        run: go build -o untag ./cmd/untag
+        run: go build ./cmd/untag

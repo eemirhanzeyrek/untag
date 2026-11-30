@@ -173,6 +173,7 @@ untag/
 │       ├── ci.yml                  # Automated Go vet & race-enabled test CI (Linux + macOS)
 │       └── release.yml             # Multi-platform binary release workflow on v* tags
 ├── CHANGELOG.md                    # Release history (Keep a Changelog)
+├── CONTRIBUTING.md                 # Contribution & PR guidelines
 ├── LICENSE                         # MIT License
 ├── README.md                       # Documentation
 ├── go.mod                          # Go module definition
