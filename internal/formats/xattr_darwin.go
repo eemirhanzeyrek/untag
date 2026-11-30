@@ -97,31 +97,6 @@ func readXattrPreview(path, name string) string {
 	return fmt.Sprintf("%d bytes", n)
 }
 
-func extractPrintableStrings(b []byte) string {
-	var parts []string
-	var cur []byte
-	for _, c := range b {
-		if c >= 32 && c <= 126 {
-			cur = append(cur, c)
-		} else {
-			if len(cur) >= 4 {
-				s := string(cur)
-				if !strings.HasPrefix(s, "bplist") {
-					parts = append(parts, s)
-				}
-			}
-			cur = cur[:0]
-		}
-	}
-	if len(cur) >= 4 {
-		s := string(cur)
-		if !strings.HasPrefix(s, "bplist") {
-			parts = append(parts, s)
-		}
-	}
-	return strings.Join(parts, " | ")
-}
-
 func classifyXattrRisk(name string) metadata.RiskLevel {
 	lower := strings.ToLower(name)
 	switch {

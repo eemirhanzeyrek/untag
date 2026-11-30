@@ -197,6 +197,27 @@ startxref
 	}
 }
 
+func TestParseZoneIdentifier(t *testing.T) {
+	raw := `[ZoneTransfer]
+ZoneId=3
+ReferrerUrl=https://mail.example.com/inbox
+HostUrl=https://cdn.example.com/private/document.pdf
+`
+	tags := parseZoneIdentifier([]byte(raw))
+	if len(tags) != 3 {
+		t.Fatalf("expected 3 Zone.Identifier tags, got %d (%+v)", len(tags), tags)
+	}
+	highCount := 0
+	for _, tag := range tags {
+		if tag.Risk == metadata.RiskHigh {
+			highCount++
+		}
+	}
+	if highCount != 2 {
+		t.Fatalf("expected 2 high-risk tags (HostUrl + ReferrerUrl), got %d", highCount)
+	}
+}
+
 // --- Test helpers ---
 
 func buildTestEXIFSegment() []byte {

@@ -5,15 +5,27 @@ import (
 	"testing"
 )
 
-func TestParseDroppedPaths(t *testing.T) {
+func TestParseDroppedPathsUnix(t *testing.T) {
 	input := `/Users/test/Desktop/my\ photo.jpg '/Users/test/Desktop/doc 1.pdf' /tmp/a.png`
-	got := parseDroppedPaths(input)
+	got := parseDroppedPathsForOS(input, false)
 	want := []string{
 		"/Users/test/Desktop/my photo.jpg",
 		"/Users/test/Desktop/doc 1.pdf",
 		"/tmp/a.png",
 	}
 	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("parseDroppedPaths() = %#v, want %#v", got, want)
+		t.Fatalf("parseDroppedPathsForOS(unix) = %#v, want %#v", got, want)
+	}
+}
+
+func TestParseDroppedPathsWindows(t *testing.T) {
+	input := `"C:\Users\Alice\My Photos\pic 1.jpg" C:\Users\Alice\doc.pdf`
+	got := parseDroppedPathsForOS(input, true)
+	want := []string{
+		`C:\Users\Alice\My Photos\pic 1.jpg`,
+		`C:\Users\Alice\doc.pdf`,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("parseDroppedPathsForOS(windows) = %#v, want %#v", got, want)
 	}
 }

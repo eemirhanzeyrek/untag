@@ -3,6 +3,7 @@ package tui
 import (
 	"fmt"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -523,8 +524,12 @@ func humanSize(n int64) string {
 	return fmt.Sprintf("%.1f %cB", float64(n)/float64(div), "KMGTPE"[exp])
 }
 
-// parseDroppedPaths splits shell-escaped paths pasted when dragging files from macOS Finder.
+// parseDroppedPaths splits file paths pasted when dragging files from Finder, Explorer, or Linux file managers.
 func parseDroppedPaths(raw string) []string {
+	return parseDroppedPathsForOS(raw, runtime.GOOS == "windows")
+}
+
+func parseDroppedPathsForOS(raw string, isWindows bool) []string {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
 		return nil
@@ -536,12 +541,12 @@ func parseDroppedPaths(raw string) []string {
 
 	for i := 0; i < len(raw); i++ {
 		c := raw[i]
-		if escaped {
+		if !isWindows && escaped {
 			cur.WriteByte(c)
 			escaped = false
 			continue
 		}
-		if c == '\\' && inQuote != '\'' {
+		if !isWindows && c == '\\' && inQuote != '\'' {
 			escaped = true
 			continue
 		}

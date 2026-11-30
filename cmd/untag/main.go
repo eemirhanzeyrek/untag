@@ -10,7 +10,7 @@ import (
 	"github.com/eemirhanzeyrek/untag/internal/tui"
 )
 
-var version = "0.1.0"
+var version = "0.2.0"
 
 func main() {
 	var (
@@ -31,7 +31,7 @@ func main() {
 	flag.StringVar(&profileRaw, "p", "safe", "Shorthand for --profile")
 	flag.StringVar(&outputPath, "output", "", "Custom output file path (single file only)")
 	flag.StringVar(&outputPath, "o", "", "Shorthand for --output")
-	flag.BoolVar(&noXattr, "no-xattr", false, "Skip stripping macOS extended attributes (xattr)")
+	flag.BoolVar(&noXattr, "no-xattr", false, "Skip stripping OS extended attributes (macOS/Linux xattr, Windows Zone.Identifier)")
 	flag.BoolVar(&forceTUI, "tui", false, "Launch interactive TUI mode")
 	flag.BoolVar(&showVer, "version", false, "Print untag version")
 	flag.BoolVar(&showVer, "v", false, "Shorthand for --version")
@@ -45,7 +45,7 @@ Usage:
   untag --tui <files/dirs>      Launch interactive TUI for specific files/dirs
 
 Supported formats:
-  JPEG (.jpg, .jpeg), PNG (.png), PDF (.pdf) + macOS xattr
+  JPEG (.jpg, .jpeg), PNG (.png), PDF (.pdf) + OS metadata (macOS/Linux xattr, Windows Zone.Identifier)
 
 Flags:
 `, version)

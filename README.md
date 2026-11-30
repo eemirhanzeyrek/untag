@@ -6,7 +6,7 @@
 
 **Strip Hidden Metadata. Share Files Safely.**
 
-`untag` is a fast, zero-dependency metadata stripper with an interactive **Terminal UI (TUI)** and scriptable **CLI** written in pure Go. It inspects hidden privacy leaks—such as GPS coordinates, phone models, author names, serial numbers, PDF metadata, and macOS download URLs (`xattr`)—strips them losslessly, and verifies every output file before you share it.
+`untag` is a fast, zero-dependency metadata stripper with an interactive **Terminal UI (TUI)** and scriptable **CLI** written in pure Go for **macOS, Linux, and Windows**. It inspects hidden privacy leaks—such as GPS coordinates, phone models, author names, serial numbers, PDF metadata, and OS-level download URLs (`xattr` / `Zone.Identifier`)—strips them losslessly, and verifies every output file before you share it.
 
 ---
 
@@ -24,7 +24,10 @@
    - **JPEG (`.jpg`, `.jpeg`):** Strips EXIF, GPS, XMP, IPTC, and COM segments without re-encoding image pixels. Under `--profile safe`, preserves ICC color profiles and re-emits a minimal Orientation-only tag so rotated phone photos stay upright.
    - **PNG (`.png`):** Removes `eXIf`, `tEXt`, `zTXt`, `iTXt`, and `tIME` chunks losslessly while keeping color profiles intact under `--profile safe`.
    - **PDF (`.pdf`):** Strips Info Dictionary fields (Author, Creator, Producer, Dates, Title, Subject, Keywords), custom properties, and Catalog XMP metadata streams—without stamping tool-generated Producer tags.
-   - **macOS `xattr`:** Detects and removes macOS extended attributes such as `com.apple.metadata:kMDItemWhereFroms` and `com.apple.quarantine`.
+   - **OS-Level Metadata (Cross-Platform):**
+     - **macOS `xattr`:** Detects and removes `com.apple.metadata:kMDItemWhereFroms` and `com.apple.quarantine`.
+     - **Linux `xattr`:** Detects and removes `user.xdg.origin.url`, `user.xdg.referrer.url`, and `user.*` extended attributes (leaving `security.*` / SELinux untouched).
+     - **Windows NTFS `Zone.Identifier`:** Detects and removes hidden Alternate Data Streams (`HostUrl`, `ReferrerUrl`, `ZoneId`).
 3. **Interactive TUI with Finder Drag & Drop**
    - Built with **Bubble Tea** and **Lipgloss**, offering a two-pane file browser and live metadata inspector.
    - Supports dragging files or folders straight from macOS Finder into Terminal / iTerm2, live profile toggling (`safe` ↔ `strict`), batch selection, and Before → After verification summaries.
@@ -51,7 +54,7 @@ Download the pre-compiled single binary for your OS and architecture from the [R
 | **macOS** | Apple Silicon (`arm64`) | `untag_<version>_darwin_arm64.tar.gz` |
 | **macOS** | Intel (`amd64`) | `untag_<version>_darwin_amd64.tar.gz` |
 | **Linux** | `amd64` / `arm64` | `untag_<version>_linux_<arch>.tar.gz` |
-| **Windows** | `amd64` | `untag_<version>_windows_amd64.zip` |
+| **Windows** | `amd64` / `arm64` | `untag_<version>_windows_<arch>.zip` |
 
 ### Build from Source
 
@@ -153,8 +156,11 @@ untag/
 │   │   ├── jpeg.go                 # Lossless JPEG segment inspector & cleaner
 │   │   ├── png.go                  # Lossless PNG chunk inspector & cleaner
 │   │   ├── pdf.go                  # PDF Info Dictionary & XMP stream cleaner (pdfcpu)
+│   │   ├── xattr_common.go         # Shared xattr & Windows Zone.Identifier parsers
 │   │   ├── xattr_darwin.go         # macOS extended attributes inspector & cleaner
-│   │   ├── xattr_other.go          # Cross-platform no-op xattr fallback
+│   │   ├── xattr_linux.go          # Linux user.* extended attributes inspector & cleaner
+│   │   ├── xattr_windows.go        # Windows NTFS Zone.Identifier ADS inspector & cleaner
+│   │   ├── xattr_other.go          # Fallback no-op handler for other platforms
 │   │   ├── registry.go             # Default engine builder
 │   │   └── formats_test.go         # Unit tests for JPEG, PNG & PDF inspect/clean/verify
 │   ├── cli/
