@@ -43,6 +43,12 @@
 
 ## Installation
 
+### Homebrew (macOS & Linux)
+
+```bash
+brew install eemirhanzeyrek/tap/untag
+```
+
 ### Quick Install (`go install`)
 
 ```bash

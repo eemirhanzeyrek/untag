@@ -76,3 +76,65 @@ jobs:
             dist/untag_*.tar.gz
             dist/untag_*.zip
             dist/checksums.txt
+
+      - name: Update Homebrew Tap Formula
+        if: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
+        env:
+          VERSION: ${{ github.ref_name }}
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -euo pipefail
+          VER="${VERSION#v}"
+          SHA_DARWIN_ARM64=$(awk "/untag_${VER}_darwin_arm64.tar.gz/{print \$1}" dist/checksums.txt)
+          SHA_DARWIN_AMD64=$(awk "/untag_${VER}_darwin_amd64.tar.gz/{print \$1}" dist/checksums.txt)
+          SHA_LINUX_ARM64=$(awk "/untag_${VER}_linux_arm64.tar.gz/{print \$1}" dist/checksums.txt)
+          SHA_LINUX_AMD64=$(awk "/untag_${VER}_linux_amd64.tar.gz/{print \$1}" dist/checksums.txt)
+
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/eemirhanzeyrek/homebrew-tap.git" tap_repo
+          mkdir -p tap_repo/Formula
+
+          cat > tap_repo/Formula/untag.rb <<EOF
+          class Untag < Formula
+            desc "Fast, zero-dependency metadata stripper with an interactive TUI and CLI"
+            homepage "https://github.com/eemirhanzeyrek/untag"
+            version "${VER}"
+            license "MIT"
+
+            on_macos do
+              if Hardware::CPU.arm?
+                url "https://github.com/eemirhanzeyrek/untag/releases/download/v${VER}/untag_${VER}_darwin_arm64.tar.gz"
+                sha256 "${SHA_DARWIN_ARM64}"
+              else
+                url "https://github.com/eemirhanzeyrek/untag/releases/download/v${VER}/untag_${VER}_darwin_amd64.tar.gz"
+                sha256 "${SHA_DARWIN_AMD64}"
+              end
+            end
+
+            on_linux do
+              if Hardware::CPU.arm?
+                url "https://github.com/eemirhanzeyrek/untag/releases/download/v${VER}/untag_${VER}_linux_arm64.tar.gz"
+                sha256 "${SHA_LINUX_ARM64}"
+              else
+                url "https://github.com/eemirhanzeyrek/untag/releases/download/v${VER}/untag_${VER}_linux_amd64.tar.gz"
+                sha256 "${SHA_LINUX_AMD64}"
+              end
+            end
+
+            def install
+              bin.install "untag"
+            end
+
+            test do
+              assert_match version.to_s, shell_output("#{bin}/untag --version")
+            end
+          end
+          EOF
+
+          cd tap_repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/untag.rb
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: bump untag to v${VER}"
+            git push origin main
+          fi
