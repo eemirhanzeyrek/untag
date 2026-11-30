@@ -3,6 +3,7 @@ package formats
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"sort"
@@ -66,6 +67,9 @@ func (h *ExifToolHandler) Inspect(path string, profile metadata.Profile) ([]meta
 }
 
 func (h *ExifToolHandler) Clean(srcPath, dstPath string, opts metadata.CleanOptions) error {
+	// exiftool -o refuses to overwrite an existing file (engine.Clean pre-creates an empty temp file).
+	_ = os.Remove(dstPath)
+
 	args := []string{"-all="}
 	if opts.Profile == metadata.ProfileSafe {
 		// Preserve ICC color profile and orientation for images under safe profile.

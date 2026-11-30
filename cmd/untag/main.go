@@ -11,7 +11,7 @@ import (
 	"github.com/eemirhanzeyrek/untag/internal/tui"
 )
 
-var version = "0.4.0"
+var version = "0.4.1"
 
 func main() {
 	var (

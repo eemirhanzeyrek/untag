@@ -129,8 +129,11 @@ func readZipFileLimited(f *zip.File, limit int64) ([]byte, error) {
 }
 
 func writeZipBytes(zw *zip.Writer, hdr zip.FileHeader, content []byte) error {
-	hdr.UncompressedSize64 = uint64(len(content))
-	w, err := zw.CreateHeader(&hdr)
+	cleanHdr := zip.FileHeader{
+		Name:   hdr.Name,
+		Method: zip.Deflate,
+	}
+	w, err := zw.CreateHeader(&cleanHdr)
 	if err != nil {
 		return err
 	}
@@ -139,19 +142,7 @@ func writeZipBytes(zw *zip.Writer, hdr zip.FileHeader, content []byte) error {
 }
 
 func copyZipEntry(zw *zip.Writer, f *zip.File) error {
-	rc, err := f.Open()
-	if err != nil {
-		return err
-	}
-	defer rc.Close()
-
-	hdr := f.FileHeader
-	w, err := zw.CreateHeader(&hdr)
-	if err != nil {
-		return err
-	}
-	_, err = io.Copy(w, rc)
-	return err
+	return zw.Copy(f)
 }
 
 func parseOfficeXMLTags(data []byte, src string, isCore bool) []metadata.Tag {
