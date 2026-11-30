@@ -1,0 +1,35 @@
+# Compiled binaries
+/untag
+*.exe
+*.dll
+*.so
+*.dylib
+dist/
+bin/
+
+# Test binaries, coverage & temp files
+*.test
+*.out
+coverage.html
+.untag-*.tmp
+
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
+*.p12
+
+# OS & Finder artifacts
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+
+# IDE & editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

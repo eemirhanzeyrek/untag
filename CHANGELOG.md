@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-11-30
+
+### Added
+- Pure-Go metadata inspection, cleaning, and post-clean verification engine (`internal/metadata`).
+- Lossless **JPEG** metadata stripper removing EXIF, GPS, XMP, IPTC, and COM segments while preserving ICC color profiles and EXIF Orientation under the `safe` profile.
+- Lossless **PNG** metadata stripper removing `eXIf`, `tEXt`, `zTXt`, `iTXt`, and `tIME` chunks.
+- **PDF** metadata stripper clearing Info Dictionary fields, custom properties, and Catalog XMP metadata streams without injecting tool Producer tags.
+- **macOS `xattr`** detection and removal (`com.apple.metadata:kMDItemWhereFroms`, `com.apple.quarantine`, etc.).
+- Risk-classified inspection (`HIGH`, `MEDIUM`, `LOW`, `KEPT`) and `safe` / `strict` cleaning profiles.
+- Interactive **Bubble Tea + Lipgloss TUI** with split file browser, live metadata inspector, Before → After verification summary, and macOS Finder drag-and-drop support.
+- Scriptable **CLI mode** with `--dry-run`, `--in-place`, `--profile`, `--output`, `--no-xattr`, `--tui`, and concurrent batch processing.
+- GitHub Actions CI (`ci.yml`) and multi-platform Release (`release.yml`) workflows.
