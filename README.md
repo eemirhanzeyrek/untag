@@ -18,7 +18,7 @@
 
 1. **Risk-Classified Metadata Inspector**
    - Automatically scans files and classifies every discovered tag into clear privacy tiers:
-     - `[HIGH]` GPS coordinates & altitude, Author, Artist, Camera Owner, Body/Lens Serial Numbers, User Comments, and macOS `kMDItemWhereFroms` download URLs.
+     - `[HIGH]` GPS coordinates & altitude, Author, Artist, Camera Owner, Body/Lens Serial Numbers, User Comments, and OS download URLs (`kMDItemWhereFroms`, `user.xdg.origin.url`, `HostUrl`).
      - `[MED ]` Camera Make & Model, Lens Model, Software/Producer/Creator, Timestamps, and `com.apple.quarantine` flags.
      - `[LOW ]` Miscellaneous comments, titles, subjects, and keywords.
      - `[KEPT]` Structural metadata intentionally preserved under the default `safe` profile (ICC color profiles and EXIF Orientation).
@@ -32,9 +32,9 @@
      - **macOS `xattr`:** Detects and removes `com.apple.metadata:kMDItemWhereFroms` and `com.apple.quarantine`.
      - **Linux `xattr`:** Detects and removes `user.xdg.origin.url`, `user.xdg.referrer.url`, and `user.*` extended attributes (leaving `security.*` / SELinux untouched).
      - **Windows NTFS `Zone.Identifier`:** Detects and removes hidden Alternate Data Streams (`HostUrl`, `ReferrerUrl`, `ZoneId`).
-3. **Interactive TUI with Finder Drag & Drop**
+3. **Interactive TUI with Drag & Drop**
    - Built with **Bubble Tea** and **Lipgloss**, offering a two-pane file browser and live metadata inspector.
-   - Supports dragging files or folders straight from macOS Finder into Terminal / iTerm2, live profile toggling (`safe` ↔ `strict`), batch selection, and Before → After verification summaries.
+   - Supports dragging files or folders straight from macOS Finder, Windows Explorer, or Linux file managers into the terminal, live profile toggling (`safe` ↔ `strict`), batch selection, and Before → After verification summaries.
 4. **Scriptable CLI, Atomic Safety & Verify Pass**
    - Non-destructive by default (`photo.jpg` → `photo_clean.jpg`), with opt-in `--in-place` backed by atomic temp-file replacement.
    - Processes folders concurrently with goroutines and re-inspects every cleaned file to confirm `verified clean ✓`.
@@ -103,7 +103,7 @@ untag --tui ~/Desktop
 | `r` | Refresh / rescan files |
 | `q` or `Ctrl+C` | Quit |
 
-> **Tip (macOS):** While the TUI is open, drag and drop files or folders from Finder directly onto your terminal window to scan them immediately.
+> **Tip:** While the TUI is open, drag and drop files or folders from Finder, Explorer, or your file manager directly onto your terminal window to scan them immediately.
 
 ### Command-Line (CLI) Mode
 
@@ -178,16 +178,17 @@ untag/
 │   │   ├── xattr_windows.go        # Windows NTFS Zone.Identifier ADS inspector & cleaner
 │   │   ├── xattr_other.go          # Fallback no-op handler for other platforms
 │   │   ├── registry.go             # Default engine builder
-│   │   └── formats_test.go         # Unit tests for JPEG, PNG & PDF inspect/clean/verify
+│   │   └── formats_test.go         # Unit tests for JPEG, PNG, WebP, PDF, Office & ADS
 │   ├── cli/
-│   │   └── cli.go                  # Non-interactive dry-run & concurrent batch cleaner
+│   │   ├── cli.go                  # Non-interactive dry-run, --check, --json & batch cleaner
+│   │   └── cli_test.go             # CLI --check & --json unit tests
 │   └── tui/
 │       ├── model.go                # Bubble Tea + Lipgloss interactive TUI & drag-and-drop
-│       └── model_test.go           # Dropped-path parser unit tests
+│       └── model_test.go           # Dropped-path & UTF-8 truncation unit tests
 ├── .github/
 │   └── workflows/
-│       ├── ci.yml                  # Automated Go vet & race-enabled test CI (Linux + macOS)
-│       └── release.yml             # Multi-platform binary release workflow on v* tags
+│       ├── ci.yml                  # Automated Go vet & race-enabled test CI (Linux, macOS, Windows)
+│       └── release.yml             # Multi-platform release, changelog notes & Homebrew tap sync
 ├── CHANGELOG.md                    # Release history (Keep a Changelog)
 ├── CONTRIBUTING.md                 # Contribution & PR guidelines
 ├── LICENSE                         # MIT License

@@ -37,7 +37,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 ## Where to Contribute
 
-- **Format Handlers:** Add new lossless metadata inspectors/cleaners (e.g., WebP, HEIC, DOCX, MP4) implementing `metadata.Handler` in `internal/formats/`.
+- **Format Handlers:** Add new lossless metadata inspectors/cleaners (e.g., HEIC, TIFF, MP4, MOV, MP3) implementing `metadata.Handler` in `internal/formats/`.
 - **Platform Backends:** Improve macOS (`internal/formats/xattr_darwin.go`), Linux (`internal/formats/xattr_linux.go`), or Windows (`internal/formats/xattr_windows.go`) OS-level attribute handling.
 - **TUI & UX:** Enhance layout, accessibility, risk visualization, or keyboard ergonomics in `internal/tui/model.go`.
 - **CLI & Automation:** Improve batch workflows, profiles, or output formats in `internal/cli/cli.go`.
