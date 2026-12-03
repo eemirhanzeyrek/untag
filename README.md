@@ -1,3 +1,5 @@
+![untag](assets/cover.jpg)
+
 # untag
 
 [![CI](https://github.com/eemirhanzeyrek/untag/actions/workflows/ci.yml/badge.svg)](https://github.com/eemirhanzeyrek/untag/actions/workflows/ci.yml)
@@ -7,8 +9,6 @@
 **Strip Hidden Metadata. Share Files Safely.**
 
 `untag` is a fast, zero-dependency metadata stripper with an interactive **Terminal UI (TUI)** and scriptable **CLI** written in pure Go for **macOS, Linux, and Windows**. It inspects hidden privacy leaks—such as GPS coordinates, phone models, author names, serial numbers, PDF metadata, and OS-level download URLs (`xattr` / `Zone.Identifier`)—strips them losslessly, and verifies every output file before you share it.
-
-![untag demo](demo.gif)
 
 ---
 
@@ -95,6 +95,8 @@ chmod +x scripts/install-macos-quick-action.sh
 ## Usage Examples
 
 ### Interactive TUI Mode
+
+![untag demo](demo.gif)
 
 Run `untag` with no arguments (or pass `--tui` with specific files/directories):
 
@@ -204,6 +206,8 @@ untag/
 │   └── workflows/
 │       ├── ci.yml                  # Automated Go vet & race-enabled test CI (Linux, macOS, Windows)
 │       └── release.yml             # Multi-platform release, changelog notes & Homebrew tap sync
+├── assets/
+│   └── cover.jpg                   # Project cover banner
 ├── scripts/
 │   └── install-macos-quick-action.sh # macOS Finder Quick Action installer & uninstaller
 ├── CHANGELOG.md                    # Release history (Keep a Changelog)
