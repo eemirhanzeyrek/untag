@@ -1,10 +1,10 @@
-![untag](assets/cover.jpg)
-
 # untag
 
 [![CI](https://github.com/eemirhanzeyrek/untag/actions/workflows/ci.yml/badge.svg)](https://github.com/eemirhanzeyrek/untag/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/eemirhanzeyrek/untag)](https://github.com/eemirhanzeyrek/untag/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+![untag](assets/cover.jpg)
 
 **Strip Hidden Metadata. Share Files Safely.**
 
