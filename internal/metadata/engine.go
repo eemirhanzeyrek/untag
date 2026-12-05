@@ -139,7 +139,7 @@ func (e *Engine) Clean(path string, opts CleanOptions) (*CleanResult, error) {
 	if err := os.MkdirAll(dstDir, 0755); err != nil {
 		return nil, fmt.Errorf("create output directory: %w", err)
 	}
-	tmpFile, err := os.CreateTemp(dstDir, ".untag-*.tmp")
+	tmpFile, err := os.CreateTemp(dstDir, ".untag-*"+filepath.Ext(dstPath))
 	if err != nil {
 		return nil, fmt.Errorf("create temp file: %w", err)
 	}

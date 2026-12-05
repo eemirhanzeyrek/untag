@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -221,14 +222,23 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case tea.KeyMsg:
-		// Handle drag-and-drop / bracketed paste of file paths from Finder.
+		// Handle drag-and-drop / bracketed paste of file paths from Finder, Explorer, or Linux file managers.
 		if msg.Paste {
 			dropped := parseDroppedPaths(string(msg.Runes))
-			if len(dropped) > 0 {
-				m.roots = append(m.roots, dropped...)
+			var valid []string
+			for _, p := range dropped {
+				if _, err := os.Stat(p); err == nil {
+					valid = append(valid, p)
+				}
+			}
+			if len(valid) > 0 {
+				m.roots = append(m.roots, valid...)
 				m.busy = true
-				m.statusMsg = fmt.Sprintf("Scanning %d dropped path(s)…", len(dropped))
+				m.statusMsg = fmt.Sprintf("Scanning %d dropped path(s)…", len(valid))
 				return m, m.scanCmd(m.roots)
+			}
+			if len(dropped) > 0 {
+				m.statusMsg = "Ignored paste: no existing file or folder paths found."
 			}
 			return m, nil
 		}

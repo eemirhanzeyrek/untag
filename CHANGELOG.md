@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-05
+
+### Fixed
+- Validated pasted/dropped paths with `os.Stat` in TUI before adding them to the scan list, preventing accidental text pastes from breaking subsequent refreshes or profile toggles.
+- Preserved the target file extension on temporary output files (`.untag-*<ext>`) for full compatibility with `exiftool`, `pdfcpu`, and Windows handlers.
+- Scoped `exiftool` `-ICC_Profile` and `-Orientation` preservation flags strictly to image formats (skipping video/audio files).
+
 ## [0.4.1] - 2026-11-30
 
 ### Fixed

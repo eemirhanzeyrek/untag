@@ -70,8 +70,11 @@ func (h *ExifToolHandler) Clean(srcPath, dstPath string, opts metadata.CleanOpti
 	// exiftool -o refuses to overwrite an existing file (engine.Clean pre-creates an empty temp file).
 	_ = os.Remove(dstPath)
 
+	ext := strings.ToLower(filepath.Ext(srcPath))
+	isImage := ext != ".mp4" && ext != ".mov" && ext != ".m4v" && ext != ".mp3" && ext != ".m4a" && ext != ".flac"
+
 	args := []string{"-all="}
-	if opts.Profile == metadata.ProfileSafe {
+	if opts.Profile == metadata.ProfileSafe && isImage {
 		// Preserve ICC color profile and orientation for images under safe profile.
 		args = append(args, "-TagsFromFile", "@", "-ICC_Profile", "-Orientation")
 	}
